@@ -34,6 +34,24 @@ app.use(express.json({ limit: '10mb' }))
 app.use(express.urlencoded({ extended: true }))
 app.use(morgan('dev'))
 
+// Root route
+app.get('/', (req, res) => {
+  res.json({ 
+    message: 'Loan Management API',
+    version: '1.0.0',
+    status: 'running',
+    endpoints: {
+      health: '/api/health',
+      auth: '/api/auth',
+      users: '/api/users',
+      shopkeepers: '/api/shopkeepers',
+      loans: '/api/loans',
+      notifications: '/api/notifications',
+      tickets: '/api/tickets'
+    }
+  })
+})
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', env: process.env.NODE_ENV || 'development' })
@@ -79,4 +97,5 @@ mongoose
     process.exit(1)
   })
 
-
+// Export for Vercel serverless
+export default app
