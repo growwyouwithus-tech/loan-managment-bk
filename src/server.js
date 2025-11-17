@@ -15,6 +15,7 @@ import ticketRoutes from './routes/ticket.routes.js'
 
 import { errorHandler, notFound } from './middleware/error.middleware.js'
 import { ensureDefaultUsers } from './utils/ensureDefaultAdmin.js'
+import { connectDB } from './utils/db.js'
 
 const app = express()
 
@@ -35,7 +36,8 @@ app.use(express.urlencoded({ extended: true }))
 app.use(morgan('dev'))
 
 // Root route
-app.get('/', (req, res) => {
+app.get('/', async (req, res) => {
+  await connectDB()
   res.json({ 
     message: 'Loan Management API',
     version: '1.0.0',
@@ -53,8 +55,15 @@ app.get('/', (req, res) => {
 })
 
 // Health check
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  await connectDB()
   res.json({ status: 'ok', env: process.env.NODE_ENV || 'development' })
+})
+
+// Middleware to ensure DB connection for all API routes
+app.use('/api/*', async (req, res, next) => {
+  await connectDB()
+  next()
 })
 
 // API routes
